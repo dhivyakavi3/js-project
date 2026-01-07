@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Username" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <label>
+        <input type="checkbox" id="remember" /> Remember Me
+      </label>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <script>
+    // 11. OOP: Define a User class
+    //loginTime (uses the Date function)
+    class User {
+      constructor(username, password) {
+        this.username = username;
+        this.password = password;
+        this.loginTime = new Date().toLocaleString(); // Date function
+      }
+    }
+
+    // 14. RegExp - validate username and password
+    function validateForm(username, password) {
+      const userPattern = /^[a-zA-Z0-9_]{3,}$/;   // Alphanumeric, at least 3 chars
+      const passPattern = /^.{6,}$/;              // At least 6 chars
+      const errors = [];
+
+      if (!userPattern.test(username)) {
+        errors.push("Username must be at least 3 characters (letters, numbers, _)");
+      }
+
+      if (!passPattern.test(password)) {
+        errors.push("Password must be at least 6 characters long");
+      }
+
+      return errors;
+    }
+
+    // 12. Callback function after successful login //
+    //Callback function is used to run something after login is successful.
+
+    function handleLogin(user, callback) {
+      console.log("Logging in user:", user.username);
+      callback(user);
+    }
+
+    // 13. Async simulation of API call
+    //Waits 1 second, then returns a success message.
+
+    async function simulateLoginAPI() {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve("✅ User synced with server"), 1000);
+      });
+    }
+
+    // 10. Form Validation + Local Storage + Callback + Redirect
+    //Stops the form from refreshing the page.
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const remember = document.getElementById("remember").checked;
+
+      //If there are validation errors, show them and stop.
+
+      const errors = validateForm(username, password);
+      if (errors.length > 0) {
+        alert(errors.join("\n"));
+        return;
+      }
+
+      //If “Remember Me” is checked, it saves the user to Local Storage.
+
+      const user = new User(username, password);
+
+      if (remember) {
+        localStorage.setItem("savedUser", JSON.stringify(user));
+      }
+
+      // Handle login with callback and async operation
+      //Runs a callback to:
+      //Show a welcome message
+      //Call the fake server using await
+      //Then redirect to home page
+
+      handleLogin(user, async function (user) {
+        alert(`Welcome, ${user.username}! You logged in at: ${user.loginTime}`);
+        const serverMsg = await simulateLoginAPI(); // 13. Async
+        console.log(serverMsg);
+
+        // ✅ Redirect to home page
+        window.location.href = "home.html"; // Make sure this page exists
+      });
+    });
+  </script>
+</body>
+</html>
